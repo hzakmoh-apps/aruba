@@ -1,0 +1,143 @@
+@if (unknownCategory()) {
+  <div class="container">
+    <app-empty-state icon="search" title="هذا القسم غير موجود" text="ربما تغير الرابط. تصفح كل الأحذية أو اختر قسماً من القائمة."
+                     actionLabel="تسوق كل الأحذية" actionLink="/shop" />
+  </div>
+} @else {
+  @if (category(); as cat) {
+    <header class="cat-hero">
+      <img [src]="cat.image" alt="" width="1800" height="900" fetchpriority="high" />
+      <div class="container cat-hero__copy">
+        <app-breadcrumb [items]="[{ label: 'تسوق', link: '/shop' }, { label: cat.title }]" />
+        <h1>{{ cat.title }}</h1>
+        <p>{{ cat.intro }}</p>
+      </div>
+    </header>
+  } @else {
+    <header class="container shop-head">
+      <app-breadcrumb [items]="[{ label: 'تسوق الكل' }]" />
+      <h1>كل الأحذية</h1>
+      <p>تشكيلة Aruba كاملة: جلد طبيعي، سنيكرز يومي، وصنادل للصيف. استخدم الفلاتر للوصول لمقاسك ولونك.</p>
+      <nav class="shop-head__cats" aria-label="الأقسام">
+        @for (c of categories; track c.slug) {
+          <a [routerLink]="['/category', c.slug]" class="chip">{{ c.title }}</a>
+        }
+      </nav>
+    </header>
+  }
+
+  <div class="container shop">
+    <div class="toolbar">
+      <p class="toolbar__count" aria-live="polite">
+        @if (results(); as list) { {{ list.length }} منتج } @else { جارٍ التحميل… }
+      </p>
+      <button type="button" class="btn btn--outline toolbar__filters" (click)="filtersOpen.set(true)"
+              aria-controls="filters" [attr.aria-expanded]="filtersOpen()">
+        <app-icon name="filter" [size]="18" />
+        الفلاتر
+        @if (activeCount()) { ({{ activeCount() }}) }
+      </button>
+      <label class="toolbar__sort">
+        <span>ترتيب حسب</span>
+        <select [value]="sortBy()" (change)="sortBy.set($any($event.target).value)">
+          @for (s of sorts; track s.value) {
+            <option [value]="s.value">{{ s.label }}</option>
+          }
+        </select>
+      </label>
+    </div>
+
+    <aside id="filters" class="filters" [class.is-open]="filtersOpen()" aria-label="فلاتر المنتجات">
+      <div class="filters__head">
+        <h2>الفلاتر</h2>
+        <button type="button" class="icon-btn filters__close" (click)="filtersOpen.set(false)" aria-label="إغلاق الفلاتر">
+          <app-icon name="close" />
+        </button>
+      </div>
+
+      @if (category()?.kind !== 'type') {
+        <fieldset>
+          <legend>التصنيف</legend>
+          @for (t of typeOptions; track t[0]) {
+            <label class="check">
+              <input type="checkbox" [checked]="types().includes(t[0])" (change)="toggle(types, t[0])" />
+              {{ t[1] }}
+            </label>
+          }
+        </fieldset>
+      }
+
+      @if (category()?.kind !== 'gender') {
+        <fieldset>
+          <legend>النوع</legend>
+          @for (g of genderOptions; track g[0]) {
+            <label class="check">
+              <input type="checkbox" [checked]="genders().includes(g[0])" (change)="toggle(genders, g[0])" />
+              {{ g[1] }}
+            </label>
+          }
+          <p class="hint">الموديلات المناسبة للجنسين تظهر في الاختيارين.</p>
+        </fieldset>
+      }
+
+      <fieldset>
+        <legend>المقاس</legend>
+        <div class="filters__sizes">
+          @for (s of availableSizes(); track s) {
+            <button type="button" class="chip" [attr.aria-pressed]="sizes().includes(s)" (click)="toggle(sizes, s)">{{ s }}</button>
+          }
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>اللون</legend>
+        <div class="filters__colors">
+          @for (c of availableColors(); track c.name) {
+            <button type="button" class="color-opt" [attr.aria-pressed]="colors().includes(c.name)" (click)="toggle(colors, c.name)">
+              <span class="swatch" [style.background]="c.hex" [attr.aria-pressed]="colors().includes(c.name)"></span>
+              {{ c.name }}
+            </button>
+          }
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>السعر</legend>
+        <label class="price">
+          <span>حتى <strong>{{ (maxPrice() ?? priceCeiling()) | egp }}</strong></span>
+          <input type="range" min="500" [max]="priceCeiling()" step="100" [value]="maxPrice() ?? priceCeiling()"
+                 (input)="setMaxPrice($any($event.target).value)" aria-label="أقصى سعر" />
+        </label>
+      </fieldset>
+
+      <div class="filters__foot">
+        <button type="button" class="btn btn--outline" (click)="clearFilters()" [disabled]="!activeCount()">مسح الفلاتر</button>
+        <button type="button" class="btn btn--primary filters__apply" (click)="filtersOpen.set(false)">
+          عرض {{ results()?.length ?? 0 }} منتج
+        </button>
+      </div>
+    </aside>
+    @if (filtersOpen()) {
+      <div class="scrim" (click)="filtersOpen.set(false)" aria-hidden="true"></div>
+    }
+
+    <section class="results" aria-label="المنتجات">
+      @if (results(); as list) {
+        @if (list.length) {
+          <div class="product-grid">
+            @for (p of list; track p.id; let i = $index) {
+              <app-product-card [product]="p" [eager]="i < 3" />
+            }
+          </div>
+        } @else {
+          <app-empty-state icon="filter" title="لا توجد منتجات تطابق اختياراتك"
+                           text="جرّب إزالة بعض الفلاتر أو اختيار مقاس أو لون آخر.">
+            <button type="button" class="btn btn--primary" (click)="clearFilters()">مسح كل الفلاتر</button>
+          </app-empty-state>
+        }
+      } @else {
+        <app-product-grid-skeleton [count]="6" />
+      }
+    </section>
+  </div>
+}

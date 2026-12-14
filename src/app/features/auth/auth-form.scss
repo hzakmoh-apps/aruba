@@ -1,0 +1,57 @@
+form {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.error:empty {
+  display: none;
+}
+
+.label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+
+  a {
+    font-size: var(--fs-xs);
+    color: var(--ink-muted);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.alt {
+  margin-block-start: var(--space-5);
+  text-align: center;
+  font-size: var(--fs-sm);
+  color: var(--ink-muted);
+
+  a {
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.check {
+  display: flex;
+  align-items: start;
+  gap: var(--space-3);
+  font-size: var(--fs-sm);
+
+  input {
+    margin-block-start: 6px;
+    accent-color: var(--chocolate);
+  }
+}
+
+.sent {
+  padding: var(--space-5);
+  background: var(--sand-soft);
+  font-size: var(--fs-sm);
+
+  strong {
+    font-family: var(--font-display);
+  }
+}

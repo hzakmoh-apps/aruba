@@ -1,0 +1,132 @@
+<app-hero-slider [slides]="slides" />
+
+<div class="measure">
+  <div class="container">
+    <app-size-ruler />
+  </div>
+</div>
+
+<section class="container section" aria-labelledby="cats-title">
+  <div class="section-head">
+    <div>
+      <h2 id="cats-title">تسوق حسب القسم</h2>
+      <p>سبعة أقسام، من الكعب الرسمي إلى صنادل الساحل.</p>
+    </div>
+    <a routerLink="/shop" class="link">كل الأحذية</a>
+  </div>
+  <ul class="cats">
+    @for (c of categories; track c.slug; let i = $index) {
+      <li [class.cats__wide]="i < 2">
+        <a [routerLink]="['/category', c.slug]" class="cat">
+          <img [src]="c.image" alt="" width="900" height="450" loading="lazy" />
+          <span class="cat__body">
+            <span class="cat__title">{{ c.title }}</span>
+            <span class="cat__meta">{{ counts()[c.slug] }} موديل</span>
+            <span class="cat__cta" aria-hidden="true">تسوق الآن</span>
+          </span>
+        </a>
+      </li>
+    }
+  </ul>
+</section>
+
+<section class="container section" aria-labelledby="new-title">
+  <app-product-rail [products]="newArrivals()" label="وصل حديثاً">
+    <div class="section-head section-head--flush">
+      <div>
+        <h2 id="new-title">وصل حديثاً</h2>
+        <p>أحدث ما خرج من الورشة هذا الشهر. <a routerLink="/shop" [queryParams]="{ sort: 'newest' }" class="link">عرض الكل</a></p>
+      </div>
+    </div>
+  </app-product-rail>
+</section>
+
+<section class="collection" aria-labelledby="collection-title">
+  <img class="collection__bg" [src]="collectionImage" alt="بوت جلد بني غامق على خلفية داكنة" width="2000" height="1100" loading="lazy" />
+  <div class="container collection__inner">
+    <div class="collection__card">
+      <p class="collection__kicker">مجموعة الجلد الطبيعي</p>
+      <h2 id="collection-title">جلد يزداد جمالاً مع الأيام</h2>
+      <p>
+        بوتات وأحذية رسمية من جلد مدبوغ نباتياً يزداد عمقاً مع كل استخدام. نعل مخيط يمكن تغييره بدلاً من تغيير الحذاء.
+      </p>
+      <div class="collection__links">
+        <a routerLink="/category/boots" class="btn btn--primary">اكتشف مجموعتنا</a>
+        <a routerLink="/category/formal" class="link">الأحذية الرسمية</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container section" aria-labelledby="best-title">
+  <div class="section-head">
+    <div>
+      <h2 id="best-title">الأكثر مبيعاً</h2>
+      <p>الموديلات التي يعود إليها عملاؤنا مرة بعد مرة.</p>
+    </div>
+    <a routerLink="/shop" [queryParams]="{ sort: 'best-selling' }" class="link">عرض الكل</a>
+  </div>
+  @if (bestSellers(); as list) {
+    <div class="best">
+      @if (list[0]; as top) {
+        <a class="spotlight" [routerLink]="['/product', top.slug]">
+          <img [src]="top.images[0]" [alt]="top.name" width="900" height="1125" loading="lazy" />
+          <span class="spotlight__body">
+            <span class="spotlight__rank">الأكثر طلباً هذا الموسم</span>
+            <span class="spotlight__name">{{ top.name }}</span>
+            <span class="spotlight__price">{{ top.price | egp }}</span>
+            <span class="btn btn--light spotlight__cta">شاهد التفاصيل</span>
+          </span>
+        </a>
+      }
+      <div class="best__grid">
+        @for (p of list.slice(1); track p.id) {
+          <app-product-card [product]="p" />
+        }
+      </div>
+    </div>
+  } @else {
+    <app-product-grid-skeleton [count]="4" />
+  }
+</section>
+
+<section class="container section story" aria-labelledby="story-title">
+  <figure class="story__plate">
+    <img src="images/graded-nest.webp" alt="خطوط تدريج نعل حذاء Aruba من مقاس 36 إلى 46 تبدأ من نفس الكعب" width="800" height="1000" loading="lazy" />
+  </figure>
+  <div class="story__copy">
+    <p class="story__kicker">عن <span class="latin">Aruba</span></p>
+    <h2 id="story-title">نصنع الحذاء بالقياس، لا بالتخمين</h2>
+    <p>
+      بدأنا من ورشة صغيرة في باب الشعرية بفكرة بسيطة: حذاء جيد لا يجب أن يكون بعيداً عن متناول أحد. اليوم نعمل مع أكثر
+      من عشرين صانعاً في القاهرة والإسكندرية، ونختار الجلد بأنفسنا من مدابغ مصرية. كل موديل يُدرَّج يدوياً على أحد عشر
+      مقاساً، من نفس نقطة الكعب.
+    </p>
+    <dl class="stats">
+      <div><dt>صانعاً في ورشنا</dt><dd class="latin">+20</dd></div>
+      <div><dt>مقاساً لكل موديل</dt><dd class="latin">11</dd></div>
+      <div><dt>يوماً للاستبدال المجاني</dt><dd class="latin">14</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="newsletter" aria-labelledby="news-title">
+  <div class="container newsletter__inner">
+    <div>
+      <h2 id="news-title">اعرف بالمجموعة الجديدة قبل الجميع</h2>
+      <p>رسالة واحدة مع كل إطلاق، وعروض خاصة للمشتركين فقط. بدون إزعاج.</p>
+    </div>
+    <form class="newsletter__form" (submit)="$event.preventDefault(); subscribe()" aria-labelledby="news-title" novalidate>
+      <label for="news-email" class="visually-hidden">البريد الإلكتروني</label>
+      <div class="newsletter__row">
+        <input id="news-email" type="email" [formControl]="email" placeholder="بريدك الإلكتروني" autocomplete="email" inputmode="email"
+               [attr.aria-invalid]="email.invalid && email.touched" aria-describedby="news-error" />
+        <button type="submit" class="btn btn--light">اشترك</button>
+      </div>
+      <span id="news-error" class="newsletter__error" aria-live="polite">
+        @if (email.touched && email.hasError('required')) { اكتب بريدك الإلكتروني للاشتراك. }
+        @if (email.touched && email.hasError('email')) { البريد الإلكتروني غير صحيح، مثال: name&#64;example.com }
+      </span>
+    </form>
+  </div>
+</section>

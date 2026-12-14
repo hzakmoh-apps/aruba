@@ -1,0 +1,63 @@
+<article class="card">
+  <div class="card__media">
+    <a [routerLink]="['/product', product().slug]" tabindex="-1" aria-hidden="true">
+      <img [src]="product().images[0]" [alt]="product().name" width="600" height="750"
+           [attr.loading]="eager() ? 'eager' : 'lazy'" decoding="async" />
+    </a>
+
+    @if (soldOut()) {
+      <span class="badge badge--out">نفدت الكمية</span>
+    } @else if (discount()) {
+      <span class="badge badge--sale">خصم {{ discount() }}%</span>
+    } @else if (product().isNew) {
+      <span class="badge">جديد</span>
+    }
+
+    <button type="button" class="card__fav" [class.is-saved]="saved()" (click)="wishlist.toggle(product())"
+            [attr.aria-pressed]="saved()"
+            [attr.aria-label]="saved() ? 'إزالة ' + product().name + ' من المفضلة' : 'حفظ ' + product().name + ' في المفضلة'">
+      <app-icon name="heart" [filled]="saved()" [size]="20" />
+    </button>
+
+    @if (!soldOut()) {
+    <div class="card__quick" [class.is-open]="picking()">
+      @if (picking()) {
+        <div class="quick-sizes" role="group" [attr.aria-label]="'اختر مقاس ' + product().name">
+          <div class="quick-sizes__head">
+            <span>اختر المقاس</span>
+            <button type="button" class="quick-sizes__close" (click)="picking.set(false)" aria-label="إغلاق اختيار المقاس">
+              <app-icon name="close" [size]="16" />
+            </button>
+          </div>
+          <div class="quick-sizes__list">
+            @for (s of quickSizes(); track s.size) {
+              <button type="button" class="chip" (click)="addSize(s.size)" [disabled]="!s.inStock"
+                      [attr.aria-label]="s.inStock ? 'أضف مقاس ' + s.size : 'مقاس ' + s.size + ' غير متوفر'">{{ s.size }}</button>
+            }
+          </div>
+        </div>
+      } @else {
+        <button type="button" class="btn btn--light btn--block quick-btn" (click)="picking.set(true)">
+          <app-icon name="plus" [size]="18" /> إضافة سريعة
+        </button>
+      }
+    </div>
+    }
+  </div>
+
+  <div class="card__body">
+    <h3><a [routerLink]="['/product', product().slug]">{{ product().name }}</a></h3>
+    <p class="card__meta">{{ meta() }}</p>
+    <p class="card__price">
+      <span>{{ product().price | egp }}</span>
+      @if (product().oldPrice) {
+        <s><span class="visually-hidden">السعر قبل الخصم </span>{{ product().oldPrice | egp }}</s>
+      }
+    </p>
+    <ul class="card__colors" [attr.aria-label]="'الألوان المتاحة: ' + product().colors.length">
+      @for (c of product().colors; track c.name) {
+        <li [style.background]="c.hex" [title]="c.name"></li>
+      }
+    </ul>
+  </div>
+</article>

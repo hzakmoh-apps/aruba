@@ -1,0 +1,62 @@
+<section class="hero" appSwipe (next)="next()" (prev)="prev()" aria-roledescription="carousel" aria-label="أبرز مجموعات Aruba">
+  <div class="hero__track" aria-live="off">
+    @for (s of slides(); track s.title; let i = $index) {
+      <div class="slide" [class.is-active]="i === active()" [class.slide--art]="s.variant === 'art'"
+           role="group" aria-roledescription="شريحة" [attr.aria-label]="(i + 1) + ' من ' + slides().length"
+           [attr.aria-hidden]="i !== active()" [inert]="i !== active()">
+        <div class="slide__media">
+          <img draggable="false" [src]="s.image" [alt]="s.alt" [attr.width]="s.variant === 'art' ? 800 : 2000" [attr.height]="s.variant === 'art' ? 1000 : 1200"
+               [attr.fetchpriority]="i === 0 ? 'high' : null" [attr.loading]="i === 0 ? 'eager' : 'lazy'" />
+        </div>
+        <div class="container slide__content">
+          <div class="slide__copy">
+            <p class="slide__kicker">{{ s.kicker }}</p>
+            @if (i === 0) {
+              <h1 class="slide__title">{{ s.title }}</h1>
+            } @else {
+              <h2 class="slide__title">{{ s.title }}</h2>
+            }
+            <p class="slide__text">{{ s.text }}</p>
+            <div class="slide__actions">
+              <a class="btn" [class.btn--light]="s.variant !== 'art'" [class.btn--primary]="s.variant === 'art'"
+                 [routerLink]="s.cta.link" [queryParams]="s.cta.query">{{ s.cta.label }}</a>
+              @if (s.secondary; as sec) {
+                <a class="link slide__link" [routerLink]="sec.link" [queryParams]="sec.query">{{ sec.label }}</a>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+
+  <div class="container hero__controls" [class.on-light]="light()">
+    <div class="hero__bars" role="group" aria-label="اختر شريحة">
+      @for (s of slides(); track s.title; let i = $index) {
+        <button type="button" class="bar" [attr.aria-current]="i === active() ? 'true' : null" (click)="goTo(i)"
+                [attr.aria-label]="'الشريحة ' + (i + 1) + ': ' + s.title">
+          <span class="bar__label">{{ s.kicker }}</span>
+          <span class="bar__track"><span class="bar__fill" [class.is-running]="i === active() && running()" [class.is-paused]="hovering()"
+                                               (animationend)="next()"></span></span>
+        </button>
+      }
+    </div>
+    <div class="hero__nav">
+      <span class="hero__counter latin" aria-hidden="true">{{ counter() }}</span>
+      <button type="button" class="nav-btn" (click)="userPaused.set(!userPaused())"
+              [attr.aria-label]="userPaused() ? 'تشغيل العرض التلقائي' : 'إيقاف العرض التلقائي'" [attr.aria-pressed]="userPaused()">
+        @if (userPaused()) {
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+        } @else {
+          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3v14H7zM14 5h3v14h-3z" fill="currentColor" /></svg>
+        }
+      </button>
+      <button type="button" class="nav-btn nav-btn--prev" (click)="prev()" aria-label="الشريحة السابقة">
+        <app-icon name="chevron-left" [size]="20" />
+      </button>
+      <button type="button" class="nav-btn" (click)="next()" aria-label="الشريحة التالية">
+        <app-icon name="chevron-left" [size]="20" />
+      </button>
+    </div>
+  </div>
+</section>

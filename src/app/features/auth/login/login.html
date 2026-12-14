@@ -1,0 +1,25 @@
+<app-auth-shell heading="تسجيل الدخول" sub="ادخل لمتابعة طلباتك وحفظ مقاساتك المفضلة.">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label for="li-email">البريد الإلكتروني</label>
+      <input id="li-email" type="email" formControlName="email" autocomplete="email" inputmode="email"
+             [attr.aria-invalid]="err('email')" aria-describedby="li-email-err" />
+      <span id="li-email-err" class="error">
+        @if (err('email')) { اكتب بريداً إلكترونياً صحيحاً، مثال: name&#64;example.com }
+      </span>
+    </div>
+    <div class="field">
+      <div class="label-row">
+        <label for="li-pass">كلمة المرور</label>
+        <a routerLink="/forgot-password">نسيت كلمة المرور؟</a>
+      </div>
+      <input id="li-pass" type="password" formControlName="password" autocomplete="current-password"
+             [attr.aria-invalid]="err('password')" aria-describedby="li-pass-err" />
+      <span id="li-pass-err" class="error">
+        @if (err('password')) { كلمة المرور 8 أحرف على الأقل. }
+      </span>
+    </div>
+    <button type="submit" class="btn btn--primary btn--block">تسجيل الدخول</button>
+  </form>
+  <p class="alt">ليس لديك حساب؟ <a routerLink="/register">إنشاء حساب</a></p>
+</app-auth-shell>

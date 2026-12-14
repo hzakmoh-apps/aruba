@@ -1,0 +1,46 @@
+<app-auth-shell heading="إنشاء حساب" sub="حساب واحد لمتابعة الطلبات، حفظ المفضلة، وعروض المشتركين." [image]="image"
+                quote="خطوتك الأولى معنا تبدأ من هنا.">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label for="rg-name">الاسم بالكامل</label>
+      <input id="rg-name" formControlName="name" autocomplete="name" [attr.aria-invalid]="err('name')" aria-describedby="rg-name-err" />
+      <span id="rg-name-err" class="error">@if (err('name')) { اكتب اسمك (3 أحرف على الأقل). }</span>
+    </div>
+    <div class="field">
+      <label for="rg-email">البريد الإلكتروني</label>
+      <input id="rg-email" type="email" formControlName="email" autocomplete="email" inputmode="email"
+             [attr.aria-invalid]="err('email')" aria-describedby="rg-email-err" />
+      <span id="rg-email-err" class="error">@if (err('email')) { اكتب بريداً إلكترونياً صحيحاً. }</span>
+    </div>
+    <div class="field">
+      <label for="rg-phone">رقم الموبايل</label>
+      <input id="rg-phone" type="tel" formControlName="phone" autocomplete="tel" inputmode="numeric" placeholder="01xxxxxxxxx"
+             [attr.aria-invalid]="err('phone')" aria-describedby="rg-phone-err" />
+      <span id="rg-phone-err" class="error">@if (err('phone')) { رقم موبايل مصري من 11 رقماً يبدأ بـ 010 أو 011 أو 012 أو 015. }</span>
+    </div>
+    <div class="field">
+      <label for="rg-pass">كلمة المرور</label>
+      <input id="rg-pass" type="password" formControlName="password" autocomplete="new-password"
+             [attr.aria-invalid]="err('password')" aria-describedby="rg-pass-hint rg-pass-err" />
+      <span id="rg-pass-hint" class="hint">8 أحرف على الأقل، تحتوي على حرف إنجليزي ورقم.</span>
+      <span id="rg-pass-err" class="error">@if (err('password')) { كلمة المرور لا تطابق الشروط أعلاه. }</span>
+    </div>
+    <div class="field">
+      <label for="rg-confirm">تأكيد كلمة المرور</label>
+      <input id="rg-confirm" type="password" formControlName="confirm" autocomplete="new-password"
+             [attr.aria-invalid]="form.controls.confirm.touched && form.hasError('mismatch')" aria-describedby="rg-confirm-err" />
+      <span id="rg-confirm-err" class="error">
+        @if (form.controls.confirm.touched && (form.hasError('mismatch') || form.controls.confirm.invalid)) { كلمتا المرور غير متطابقتين. }
+      </span>
+    </div>
+    <div class="field">
+      <label class="check">
+        <input type="checkbox" formControlName="terms" aria-describedby="rg-terms-err" />
+        <span>أوافق على شروط الاستخدام وسياسة الخصوصية</span>
+      </label>
+      <span id="rg-terms-err" class="error">@if (err('terms')) { يجب الموافقة على الشروط لإنشاء الحساب. }</span>
+    </div>
+    <button type="submit" class="btn btn--primary btn--block">إنشاء حساب</button>
+  </form>
+  <p class="alt">لديك حساب بالفعل؟ <a routerLink="/login">تسجيل الدخول</a></p>
+</app-auth-shell>

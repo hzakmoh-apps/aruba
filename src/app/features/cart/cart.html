@@ -1,0 +1,74 @@
+<div class="container page">
+  <app-breadcrumb [items]="[{ label: 'سلة التسوق' }]" />
+  <h1>سلة التسوق</h1>
+
+  @if (cart.items().length) {
+    <div class="cart">
+      <section aria-label="المنتجات في السلة">
+        <ul class="lines">
+          @for (item of cart.items(); track item.sku) {
+            <li class="line">
+              <a [routerLink]="['/product', item.slug]" class="line__img" tabindex="-1" aria-hidden="true">
+                <img [src]="item.image" alt="" width="240" height="300" />
+              </a>
+              <div class="line__info">
+                <h2><a [routerLink]="['/product', item.slug]">{{ item.name }}</a></h2>
+                <p class="line__opts">
+                  <span class="line__dot" [style.background]="item.color.hex" aria-hidden="true"></span>
+                  {{ item.color.name }}، مقاس {{ item.size }}
+                </p>
+                <p class="line__unit">{{ item.price | egp }} للقطعة · <span class="latin">{{ item.sku }}</span></p>
+                <div class="line__actions">
+                  <div class="qty" role="group" [attr.aria-label]="'كمية ' + item.name">
+                    <button type="button" (click)="cart.setQty(item.sku, item.qty - 1)" aria-label="تقليل الكمية">
+                      <app-icon name="minus" [size]="16" />
+                    </button>
+                    <output>{{ item.qty }}</output>
+                    <button type="button" (click)="cart.setQty(item.sku, item.qty + 1)" [disabled]="item.qty >= maxQtyFor(item.stock)" aria-label="زيادة الكمية">
+                      <app-icon name="plus" [size]="16" />
+                    </button>
+                  </div>
+                  <button type="button" class="line__remove" (click)="cart.remove(item.sku)" [attr.aria-label]="'إزالة ' + item.name + ' من السلة'">
+                    <app-icon name="trash" [size]="18" /> إزالة
+                  </button>
+                </div>
+                @if (item.qty >= maxQtyFor(item.stock)) {
+                  <p class="line__limit">هذه أقصى كمية متاحة من هذا المقاس.</p>
+                }
+              </div>
+              <p class="line__total">{{ item.price * item.qty | egp }}</p>
+            </li>
+          }
+        </ul>
+        <a routerLink="/shop" class="link continue">متابعة التسوق</a>
+      </section>
+
+      <aside class="receipt" aria-labelledby="summary-title">
+        <h2 id="summary-title">ملخص الطلب</h2>
+
+        <div class="ship-meter">
+          @if (toFreeShipping()) {
+            <p>أضف منتجات بقيمة <strong>{{ toFreeShipping() | egp }}</strong> للحصول على شحن مجاني.</p>
+          } @else {
+            <p>طلبك مؤهل للشحن المجاني.</p>
+          }
+          <div class="ship-meter__bar" role="progressbar" aria-label="التقدم نحو الشحن المجاني"
+               [attr.aria-valuenow]="shippingProgress()" aria-valuemin="0" aria-valuemax="100">
+            <span [style.width.%]="shippingProgress()"></span>
+          </div>
+        </div>
+
+        <dl>
+          <div><dt>المجموع الفرعي ({{ cart.count() }} قطعة)</dt><dd>{{ cart.subtotal() | egp }}</dd></div>
+          <div><dt>الشحن المتوقع</dt><dd>{{ cart.shipping() ? (cart.shipping() | egp) : 'مجاني' }}</dd></div>
+          <div class="receipt__total"><dt>الإجمالي</dt><dd>{{ cart.total() | egp }}</dd></div>
+        </dl>
+        <a routerLink="/checkout" class="btn btn--primary btn--block">إتمام الطلب</a>
+        <p class="receipt__note">الدفع عند الاستلام. الأسعار شاملة ضريبة القيمة المضافة.</p>
+      </aside>
+    </div>
+  } @else {
+    <app-empty-state icon="bag" title="سلتك فارغة" text="لم تضف أي منتج بعد. ابدأ من الجديد أو تصفح حسب القسم."
+                     actionLabel="ابدأ التسوق" actionLink="/shop" />
+  }
+</div>

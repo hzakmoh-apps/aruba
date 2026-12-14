@@ -1,0 +1,111 @@
+<div class="container page">
+  @if (placedOrder(); as order) {
+    <section class="done" aria-live="polite">
+      <span class="done__icon"><app-icon name="check" [size]="32" /></span>
+      <h1>شكراً يا {{ order.name }}، تم استلام طلبك</h1>
+      <p>رقم الطلب <strong class="latin">{{ order.number }}</strong>. سنتصل بك خلال 24 ساعة لتأكيد العنوان وموعد التوصيل.</p>
+      <p>المبلغ المطلوب عند الاستلام: <strong>{{ order.total | egp }}</strong></p>
+      <a routerLink="/shop" class="btn btn--primary">متابعة التسوق</a>
+    </section>
+  } @else if (cart.items().length) {
+    <app-breadcrumb [items]="[{ label: 'سلة التسوق', link: '/cart' }, { label: 'إتمام الطلب' }]" />
+    <h1>إتمام الطلب</h1>
+
+    <div class="checkout">
+      <form [formGroup]="form" (ngSubmit)="placeOrder()" novalidate aria-labelledby="ship-title">
+        <h2 id="ship-title">بيانات التوصيل</h2>
+
+        <div class="field">
+          <label for="co-name">الاسم بالكامل</label>
+          <input id="co-name" formControlName="name" autocomplete="name" [attr.aria-invalid]="showError('name')" aria-describedby="co-name-err" />
+          <span id="co-name-err" class="error">
+            @if (showError('name')) { اكتب اسمك بالكامل (3 أحرف على الأقل). }
+          </span>
+        </div>
+
+        <div class="field">
+          <label for="co-phone">رقم الموبايل</label>
+          <input id="co-phone" type="tel" formControlName="phone" autocomplete="tel" inputmode="numeric" placeholder="01xxxxxxxxx"
+                 [attr.aria-invalid]="showError('phone')" aria-describedby="co-phone-err" />
+          <span id="co-phone-err" class="error">
+            @if (showError('phone')) { اكتب رقم موبايل مصري من 11 رقماً يبدأ بـ 010 أو 011 أو 012 أو 015. }
+          </span>
+        </div>
+
+        <div class="row">
+          <div class="field">
+            <label for="co-gov">المحافظة</label>
+            <select id="co-gov" formControlName="governorate" [attr.aria-invalid]="showError('governorate')" aria-describedby="co-gov-err">
+              <option value="" disabled>اختر المحافظة</option>
+              @for (g of governorates; track g) {
+                <option [value]="g">{{ g }}</option>
+              }
+            </select>
+            <span id="co-gov-err" class="error">
+              @if (showError('governorate')) { اختر المحافظة. }
+            </span>
+          </div>
+          <div class="field">
+            <label for="co-area">المنطقة أو الحي</label>
+            <input id="co-area" formControlName="area" autocomplete="address-level2" [attr.aria-invalid]="showError('area')" aria-describedby="co-area-err" />
+            <span id="co-area-err" class="error">
+              @if (showError('area')) { اكتب المنطقة أو الحي. }
+            </span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="co-address">العنوان بالتفصيل</label>
+          <textarea id="co-address" formControlName="address" rows="3" autocomplete="street-address"
+                    placeholder="اسم الشارع، رقم العمارة، الدور، رقم الشقة" [attr.aria-invalid]="showError('address')" aria-describedby="co-address-err"></textarea>
+          <span id="co-address-err" class="error">
+            @if (showError('address')) { اكتب العنوان بالتفصيل حتى يصل المندوب بسهولة. }
+          </span>
+        </div>
+
+        <div class="field">
+          <label for="co-notes">ملاحظات للمندوب <span class="hint">(اختياري)</span></label>
+          <input id="co-notes" formControlName="notes" placeholder="مثلاً: الاتصال قبل الوصول بنصف ساعة" />
+        </div>
+
+        <fieldset class="pay">
+          <legend>طريقة الدفع</legend>
+          <label class="pay__opt">
+            <input type="radio" name="pay" checked />
+            <span>
+              <strong>الدفع عند الاستلام</strong>
+              نقداً أو بالكارت مع المندوب.
+            </span>
+          </label>
+        </fieldset>
+
+        <button type="submit" class="btn btn--primary btn--block">تأكيد الطلب ({{ cart.total() | egp }})</button>
+      </form>
+
+      <aside class="summary" aria-labelledby="co-sum">
+        <h2 id="co-sum">طلبك ({{ cart.count() }} قطعة)</h2>
+        <ul>
+          @for (item of cart.items(); track item.sku) {
+            <li>
+              <img [src]="item.image" alt="" width="64" height="80" loading="lazy" />
+              <div>
+                <p>{{ item.name }}</p>
+                <p class="muted">{{ item.color.name }}، مقاس {{ item.size }} × {{ item.qty }}</p>
+              </div>
+              <span>{{ item.price * item.qty | egp }}</span>
+            </li>
+          }
+        </ul>
+        <dl>
+          <div><dt>المجموع الفرعي</dt><dd>{{ cart.subtotal() | egp }}</dd></div>
+          <div><dt>الشحن</dt><dd>{{ cart.shipping() ? (cart.shipping() | egp) : 'مجاني' }}</dd></div>
+          <div class="total"><dt>الإجمالي</dt><dd>{{ cart.total() | egp }}</dd></div>
+        </dl>
+        <a routerLink="/cart" class="link">تعديل السلة</a>
+      </aside>
+    </div>
+  } @else {
+    <app-empty-state icon="bag" title="لا يوجد ما نُكمله" text="سلتك فارغة. أضف منتجاً أولاً ثم عد لإتمام الطلب."
+                     actionLabel="ابدأ التسوق" actionLink="/shop" />
+  }
+</div>

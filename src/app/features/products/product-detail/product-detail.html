@@ -1,0 +1,214 @@
+@if (loading()) {
+  <div class="container pd" aria-busy="true" aria-label="جارٍ تحميل المنتج">
+    <div class="skeleton pd__skel-media"></div>
+    <div class="pd__skel-info">
+      <div class="skeleton" style="height: 18px; width: 40%"></div>
+      <div class="skeleton" style="height: 44px; width: 80%; margin-top: 20px"></div>
+      <div class="skeleton" style="height: 28px; width: 30%; margin-top: 20px"></div>
+      <div class="skeleton" style="height: 160px; margin-top: 32px"></div>
+    </div>
+  </div>
+} @else if (product(); as p) {
+  <div class="container pd-crumbs">
+    <app-breadcrumb [items]="crumbs()" />
+  </div>
+
+  <div class="container pd">
+    <!-- ───── Gallery ───── -->
+    <section class="gallery" aria-label="صور المنتج">
+      <div class="gallery__main" appSwipe (next)="step(1)" (prev)="step(-1)" (pointermove)="zoom($event)">
+        <img draggable="false" [src]="p.images[imageIndex()]" [alt]="p.name + '، صورة ' + (imageIndex() + 1) + ' من ' + p.images.length"
+             width="900" height="1125" fetchpriority="high" />
+        <div class="gallery__badges">
+          @if (discount()) {
+            <span class="tag tag--sale">خصم {{ discount() }}%</span>
+          }
+          @if (p.isNew) {
+            <span class="tag">جديد</span>
+          }
+        </div>
+        <div class="gallery__nav">
+          <button type="button" class="gallery__btn gallery__btn--prev" (click)="step(-1)" aria-label="الصورة السابقة">
+            <app-icon name="chevron-left" [size]="20" />
+          </button>
+          <span class="gallery__count latin" aria-live="polite">{{ imageIndex() + 1 }} / {{ p.images.length }}</span>
+          <button type="button" class="gallery__btn" (click)="step(1)" aria-label="الصورة التالية">
+            <app-icon name="chevron-left" [size]="20" />
+          </button>
+        </div>
+      </div>
+      <div class="gallery__thumbs" role="group" aria-label="اختر صورة">
+        @for (img of p.images; track img; let i = $index) {
+          <button type="button" [attr.aria-pressed]="i === imageIndex()" (click)="imageIndex.set(i)" [attr.aria-label]="'عرض الصورة ' + (i + 1)">
+            <img [src]="img" alt="" width="160" height="200" loading="lazy" />
+          </button>
+        }
+      </div>
+    </section>
+
+    <!-- ───── Buy box ───── -->
+    <section class="info" aria-labelledby="pd-title">
+      <div class="info__top">
+        <p class="info__meta">{{ typeLabel() }}، {{ genderLabel() }}</p>
+        <p class="info__sku">رمز المنتج <span class="latin">{{ variant()?.sku ?? p.sku }}</span></p>
+      </div>
+      <h1 id="pd-title">{{ p.name }}</h1>
+      <div class="info__price">
+        <span class="info__now">{{ p.price | egp }}</span>
+        @if (p.oldPrice) {
+          <s><span class="visually-hidden">السعر قبل الخصم </span>{{ p.oldPrice | egp }}</s>
+          <span class="info__save">وفّر {{ p.oldPrice - p.price | egp }}</span>
+        }
+      </div>
+      <p class="info__desc">{{ p.description }}</p>
+
+      <div class="opt">
+        <p class="opt__label" id="color-label">اللون <strong>{{ color()?.name }}</strong></p>
+        <div class="opt__colors" role="radiogroup" aria-labelledby="color-label">
+          @for (c of p.colors; track c.name) {
+            <button type="button" role="radio" class="color" [attr.aria-checked]="c.name === color()?.name" (click)="color.set(c)">
+              <span class="swatch" [style.background]="c.hex" [attr.aria-checked]="c.name === color()?.name"></span>
+              <span>{{ c.name }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <div class="opt">
+        <div class="opt__row">
+          <p class="opt__label" id="size-label">المقاس <strong>{{ size() ?? 'اختر مقاسك' }}</strong></p>
+          <button type="button" class="opt__guide" (click)="openSizeGuide()">دليل المقاسات</button>
+        </div>
+        <div class="size-scale" role="radiogroup" aria-labelledby="size-label" [attr.aria-describedby]="sizeError() ? 'size-error' : null">
+          @for (s of p.sizes; track s) {
+            @let left = sizeStock().get(s) ?? 0;
+            <button type="button" role="radio" [attr.aria-checked]="size() === s" (click)="pickSize(s)" [disabled]="!left"
+                    [attr.aria-label]="left ? 'مقاس ' + s : 'مقاس ' + s + '، غير متوفر'">
+              <span class="size-scale__tick" aria-hidden="true"></span>
+              {{ s }}
+            </button>
+          }
+        </div>
+        @if (sizeError()) {
+          <p id="size-error" class="opt__error" role="alert">اختر المقاس قبل الإضافة إلى السلة.</p>
+        }
+        <p class="opt__stock" aria-live="polite">
+          @if (colorSoldOut()) {
+            هذا اللون نفد من كل المقاسات. جرّب لوناً آخر.
+          } @else if (variant(); as v) {
+            @if (v.stock <= lowStock) {
+              <span class="opt__low">باقي {{ v.stock }} {{ v.stock === 1 ? 'قطعة' : 'قطع' }} فقط من هذا المقاس</span>
+            } @else {
+              <span class="opt__ok">متوفر في المخزون</span>
+            }
+          } @else if (someSizesOut()) {
+            المقاسات المشطوبة نفدت من هذا اللون.
+          }
+        </p>
+      </div>
+
+      <div class="buy">
+        <div class="qty" role="group" aria-label="الكمية">
+          <button type="button" (click)="changeQty(-1)" [disabled]="qty() <= 1" aria-label="تقليل الكمية">
+            <app-icon name="minus" [size]="18" />
+          </button>
+          <output aria-live="polite">{{ qty() }}</output>
+          <button type="button" (click)="changeQty(1)" [disabled]="qty() >= maxQty()" aria-label="زيادة الكمية">
+            <app-icon name="plus" [size]="18" />
+          </button>
+        </div>
+        <button type="button" class="btn btn--primary buy__add" (click)="addToCart()" [disabled]="soldOut() || colorSoldOut() || (variant() && !maxQty())">
+          <app-icon name="bag" [size]="20" />
+          @if (soldOut()) { نفدت الكمية } @else if (variant() && !maxQty()) { كل الكمية المتاحة في سلتك } @else { أضف إلى السلة · {{ p.price * qty() | egp }} }
+        </button>
+        <button type="button" class="btn btn--outline buy__fav" [class.is-saved]="saved()" (click)="wishlist.toggle(p)"
+                [attr.aria-pressed]="saved()" [attr.aria-label]="saved() ? 'إزالة من المفضلة' : 'أضف إلى المفضلة'">
+          <app-icon name="heart" [filled]="saved()" [size]="20" />
+        </button>
+      </div>
+
+      <div class="delivery">
+        <app-icon name="truck" [size]="22" />
+        <p>اطلبه الآن ويصلك بين <strong>{{ delivery.from }}</strong> و<strong>{{ delivery.to }}</strong>.
+          @if (p.price >= freeShippingFrom) { الشحن مجاني لهذا المنتج. } @else { شحن مجاني للطلبات فوق {{ freeShippingFrom | egp }}. }
+        </p>
+      </div>
+
+      <ul class="perks">
+        <li><app-icon name="return" [size]="20" /> استبدال مجاني خلال 14 يوماً</li>
+        <li><app-icon name="shield" [size]="20" /> الدفع عند الاستلام</li>
+        <li><app-icon name="check" [size]="20" /> {{ p.origin }}</li>
+      </ul>
+
+      <div class="acc">
+        <details name="pd-info" open>
+          <summary>الوصف والمواصفات <span class="acc__icon" aria-hidden="true"></span></summary>
+          <div class="acc__body">
+            <dl class="specs">
+              <div><dt>رمز المنتج</dt><dd class="latin">{{ p.sku }}</dd></div>
+              <div><dt>الخامة</dt><dd>{{ p.material }}</dd></div>
+              <div><dt>النعل</dt><dd>{{ p.sole }}</dd></div>
+              <div><dt>المقاسات</dt><dd>{{ p.sizes[0] }} إلى {{ p.sizes[p.sizes.length - 1] }}</dd></div>
+              <div><dt>الألوان</dt><dd>{{ p.colors.length }} ألوان</dd></div>
+              <div><dt>بلد الصنع</dt><dd>{{ p.origin }}</dd></div>
+            </dl>
+          </div>
+        </details>
+        <details name="pd-info">
+          <summary>المقاس والملاءمة <span class="acc__icon" aria-hidden="true"></span></summary>
+          <div class="acc__body">
+            <p>قوالبنا مطابقة للمقاس الأوروبي القياسي. لو قدمك عريضة أو بين مقاسين، اختر المقاس الأكبر. الجلد الطبيعي يلين ويتشكل مع قدمك خلال أول أسبوع.</p>
+            <button type="button" class="link" (click)="openSizeGuide()">افتح دليل المقاسات</button>
+          </div>
+        </details>
+        <details name="pd-info">
+          <summary>الشحن والإرجاع <span class="acc__icon" aria-hidden="true"></span></summary>
+          <div class="acc__body">
+            <p>التوصيل خلال 2 إلى 3 أيام عمل في القاهرة والجيزة، و3 إلى 5 أيام لباقي المحافظات. رسوم الشحن 60 ج.م وتُلغى للطلبات فوق {{ freeShippingFrom | egp }}.</p>
+            <p>يمكنك استبدال المقاس أو إرجاع المنتج خلال 14 يوماً من الاستلام، بشرط أن يكون غير مستخدم وفي علبته الأصلية.</p>
+          </div>
+        </details>
+        <details name="pd-info">
+          <summary>العناية بالحذاء <span class="acc__icon" aria-hidden="true"></span></summary>
+          <div class="acc__body">
+            <p>امسحه بقطعة قماش ناعمة بعد كل استخدام، واتركه يجف بعيداً عن الشمس المباشرة. للجلد الطبيعي، استخدم كريم تغذية مرة كل شهر، وضع قالباً خشبياً داخله للحفاظ على شكله.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+  </div>
+
+  <dialog #sizeGuide class="guide" aria-labelledby="guide-title" (click)="$event.target === sizeGuide && closeSizeGuide()">
+    <div class="guide__head">
+      <h2 id="guide-title">دليل المقاسات</h2>
+      <button type="button" class="icon-btn" (click)="closeSizeGuide()" aria-label="إغلاق دليل المقاسات">
+        <app-icon name="close" />
+      </button>
+    </div>
+    <p class="guide__how">قِس قدمك من الكعب إلى أطول إصبع وأنت واقف، ثم اختر المقاس الأقرب لطول قدمك.</p>
+    <table>
+      <thead>
+        <tr><th scope="col">أوروبي EU</th><th scope="col">بريطاني UK</th><th scope="col">طول القدم (سم)</th></tr>
+      </thead>
+      <tbody>
+        @for (row of sizeChart; track row[0]) {
+          <tr [class.is-available]="p.sizes.includes(row[0])"><td>{{ row[0] }}</td><td>{{ row[1] }}</td><td>{{ row[2] }}</td></tr>
+        }
+      </tbody>
+    </table>
+    <p class="guide__note">المقاسات المظللة متوفرة في هذا الموديل.</p>
+  </dialog>
+
+  @if (related().length) {
+    <section class="container related" aria-labelledby="related-title">
+      <app-product-rail [products]="related()" label="قد يعجبك أيضاً">
+        <h2 id="related-title" class="related__title">قد يعجبك أيضاً</h2>
+      </app-product-rail>
+    </section>
+  }
+} @else {
+  <div class="container">
+    <app-empty-state icon="search" title="هذا المنتج غير متاح" text="ربما نفد أو تغير رابطه. تصفح المنتجات المتوفرة الآن."
+                     actionLabel="تسوق كل الأحذية" actionLink="/shop" />
+  </div>
+}

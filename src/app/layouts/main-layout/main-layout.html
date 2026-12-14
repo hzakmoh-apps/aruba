@@ -1,0 +1,198 @@
+<a class="skip-link" href="#main">انتقل إلى المحتوى</a>
+
+<div class="announce">
+  <div class="container announce__inner">
+    <p>شحن مجاني للطلبات فوق {{ freeShippingFrom | egp }}</p>
+    <span class="announce__sep" aria-hidden="true"></span>
+    <p class="announce__extra">استبدال مجاني خلال 14 يوماً</p>
+    <span class="announce__sep announce__extra" aria-hidden="true"></span>
+    <p class="announce__extra">الدفع عند الاستلام في كل المحافظات</p>
+  </div>
+</div>
+
+<header class="header" [class.is-overlay]="overlay()" [class.is-on-light]="overlay() && heroTone.light()" [class.is-scrolled]="scrolled()">
+  <div class="container header__bar">
+    <div class="header__start">
+      <button type="button" class="icon-btn header__menu-btn" (click)="menuOpen.set(true)"
+              [attr.aria-expanded]="menuOpen()" aria-controls="drawer" aria-label="فتح القائمة">
+        <app-icon name="menu" />
+      </button>
+      <nav class="header__nav" aria-label="القائمة الرئيسية">
+        <a routerLink="/shop" [queryParams]="{ sort: 'newest' }" class="nav-link">الجديد</a>
+        @for (g of genders; track g.slug) {
+          <a [routerLink]="['/category', g.slug]" routerLinkActive="is-active" class="nav-link">{{ g.title }}</a>
+        }
+        <button type="button" class="nav-link nav-link--menu" (click)="megaOpen.set(!megaOpen())"
+                [attr.aria-expanded]="megaOpen()" aria-controls="mega">
+          الأقسام <app-icon name="chevron-down" [size]="16" />
+        </button>
+      </nav>
+    </div>
+
+    <a routerLink="/" class="logo latin" aria-label="Aruba، الصفحة الرئيسية">Aruba</a>
+
+    <div class="header__actions">
+      <button type="button" class="icon-btn" (click)="toggleSearch()" [attr.aria-expanded]="searchOpen()"
+              aria-controls="header-search" aria-label="بحث">
+        <app-icon name="search" />
+      </button>
+      <a routerLink="/login" class="icon-btn hide-sm" aria-label="حسابي">
+        <app-icon name="user" />
+      </a>
+      <a routerLink="/wishlist" class="icon-btn has-count hide-sm" [attr.aria-label]="'المفضلة، ' + wishlist.count() + ' منتج'">
+        <app-icon name="heart" />
+        @if (wishlist.count()) {
+          <span class="count" aria-hidden="true">{{ wishlist.count() }}</span>
+        }
+      </a>
+      <a routerLink="/cart" class="icon-btn has-count" [attr.aria-label]="'سلة التسوق، ' + cart.count() + ' قطعة'">
+        <app-icon name="bag" />
+        @if (cart.count()) {
+          <span class="count" aria-hidden="true">{{ cart.count() }}</span>
+        }
+      </a>
+    </div>
+  </div>
+
+  @if (megaOpen()) {
+    <div id="mega" class="mega">
+      <div class="container mega__inner">
+        <div class="mega__links">
+          <p class="mega__heading">تسوق</p>
+          <a routerLink="/shop">كل الأحذية</a>
+          <a routerLink="/shop" [queryParams]="{ sort: 'newest' }">وصل حديثاً</a>
+          <a routerLink="/shop" [queryParams]="{ sort: 'best-selling' }">الأكثر مبيعاً</a>
+          @for (g of genders; track g.slug) {
+            <a [routerLink]="['/category', g.slug]">{{ g.title }}</a>
+          }
+        </div>
+        <ul class="mega__tiles">
+          @for (c of types; track c.slug) {
+            <li>
+              <a [routerLink]="['/category', c.slug]" class="mega__tile">
+                <img [src]="c.image" alt="" width="400" height="500" loading="lazy" />
+                <span>{{ c.title }}</span>
+              </a>
+            </li>
+          }
+        </ul>
+      </div>
+    </div>
+    <div class="scrim scrim--mega" (click)="megaOpen.set(false)" aria-hidden="true"></div>
+  }
+
+  @if (searchOpen()) {
+    <form id="header-search" class="header__search" role="search" (submit)="$event.preventDefault(); submitSearch(searchInput.value)">
+      <div class="container header__search-inner">
+        <app-icon name="search" [size]="26" />
+        <label for="q" class="visually-hidden">ابحث في المتجر</label>
+        <input #searchInput id="q" type="search" placeholder="ابحث عن حذاء، لون، نوع أو رمز منتج" autocomplete="off" />
+        <button type="submit" class="btn btn--primary">بحث</button>
+      </div>
+    </form>
+  }
+</header>
+
+@if (menuOpen()) {
+  <div class="scrim" (click)="menuOpen.set(false)" aria-hidden="true"></div>
+  <nav id="drawer" class="drawer" aria-label="القائمة">
+    <div class="drawer__head">
+      <span class="logo latin">Aruba</span>
+      <button type="button" class="icon-btn" (click)="menuOpen.set(false)" aria-label="إغلاق القائمة">
+        <app-icon name="close" />
+      </button>
+    </div>
+    <ul class="drawer__cats">
+      @for (c of categories; track c.slug) {
+        <li>
+          <a [routerLink]="['/category', c.slug]">
+            <img [src]="c.image" alt="" width="120" height="120" loading="lazy" />
+            <span>{{ c.title }}</span>
+            <app-icon name="chevron-left" [size]="18" />
+          </a>
+        </li>
+      }
+    </ul>
+    <ul class="drawer__links">
+      <li><a routerLink="/shop">تسوق كل الأحذية</a></li>
+      <li><a routerLink="/wishlist">المفضلة ({{ wishlist.count() }})</a></li>
+      <li><a routerLink="/login">تسجيل الدخول</a></li>
+      <li><a routerLink="/register">إنشاء حساب</a></li>
+    </ul>
+  </nav>
+}
+
+<main id="main" tabindex="-1">
+  <router-outlet />
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <ul class="promises">
+      <li><app-icon name="truck" [size]="26" /><span><strong>شحن مجاني</strong> للطلبات فوق {{ freeShippingFrom | egp }}</span></li>
+      <li><app-icon name="return" [size]="26" /><span><strong>استبدال مجاني</strong> خلال 14 يوماً من الاستلام</span></li>
+      <li><app-icon name="shield" [size]="26" /><span><strong>الدفع عند الاستلام</strong> نقداً أو بالكارت</span></li>
+      <li><app-icon name="check" [size]="26" /><span><strong>جلد طبيعي مصري</strong> من مدابغ نعرفها بالاسم</span></li>
+    </ul>
+  </div>
+
+  <div class="container footer__main">
+    <p class="footer__wordmark latin" aria-hidden="true">Aruba</p>
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <p>أحذية مصنوعة لتُلبس كل يوم. جلد طبيعي وخياطة متقنة من ورش في القاهرة والإسكندرية، بمقاسات مدرّجة من 36 إلى 46.</p>
+      </div>
+      <nav aria-label="تسوق">
+        <h2>تسوق</h2>
+        <ul>
+          @for (c of categories; track c.slug) {
+            <li><a [routerLink]="['/category', c.slug]">{{ c.title }}</a></li>
+          }
+        </ul>
+      </nav>
+      <nav aria-label="حسابي">
+        <h2>حسابي</h2>
+        <ul>
+          <li><a routerLink="/login">تسجيل الدخول</a></li>
+          <li><a routerLink="/register">إنشاء حساب</a></li>
+          <li><a routerLink="/wishlist">المفضلة</a></li>
+          <li><a routerLink="/cart">سلة التسوق</a></li>
+          <li><a routerLink="/search">البحث</a></li>
+        </ul>
+      </nav>
+      <div>
+        <h2>تواصل معنا</h2>
+        <ul>
+          <li><a href="tel:+201000000000" class="latin">+20 100 000 0000</a></li>
+          <li><a href="mailto:hello@aruba.example" class="latin">hello&#64;aruba.example</a></li>
+          <li>السبت إلى الخميس<br />10 صباحاً حتى 10 مساءً</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="container footer__base">
+    <p>© 2026 <span class="latin">Aruba</span>. جميع الحقوق محفوظة.</p>
+    <ul class="pay" aria-label="طرق الدفع عند الاستلام">
+      <li>كاش</li>
+      <li class="latin">Visa</li>
+      <li class="latin">Mastercard</li>
+      <li>ميزة</li>
+    </ul>
+  </div>
+</footer>
+
+<div class="toasts" aria-live="polite" aria-atomic="false">
+  @for (t of toast.toasts(); track t.id) {
+    <div class="toast">
+      <app-icon name="check" [size]="18" />
+      <span>{{ t.message }}</span>
+      @if (t.link) {
+        <a [routerLink]="t.link.url" class="toast__link">{{ t.link.label }}</a>
+      }
+      <button type="button" class="toast__close" (click)="toast.dismiss(t.id)" aria-label="إغلاق التنبيه">
+        <app-icon name="close" [size]="16" />
+      </button>
+    </div>
+  }
+</div>

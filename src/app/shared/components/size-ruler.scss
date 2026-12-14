@@ -1,0 +1,74 @@
+.ruler {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: end;
+  gap: var(--space-5);
+  border-block-start: 1px solid var(--chocolate);
+}
+
+.ruler__label {
+  font-family: var(--font-display);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  padding-block: var(--space-4);
+  white-space: nowrap;
+}
+
+.ruler__scale {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &.is-dragging {
+    cursor: grabbing;
+    user-select: none;
+  }
+
+  a {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-1);
+    min-width: 44px;
+    padding-block-end: var(--space-3);
+    transition: color 0.2s;
+
+    &:hover,
+    &:focus-visible {
+      color: var(--tan);
+
+      .ruler__ticks {
+        background-color: var(--tan);
+      }
+    }
+  }
+}
+
+/* One major tick plus four minor ticks per size, drawn with a repeating gradient. */
+.ruler__ticks {
+  width: 100%;
+  height: 22px;
+  background-color: var(--chocolate);
+  mask:
+    linear-gradient(#000, #000) 100% 0 / 1px 100% no-repeat,
+    repeating-linear-gradient(to left, #000 0 1px, transparent 1px 20%) 0 0 / 100% 45% no-repeat;
+  transition: background-color 0.2s;
+}
+
+.ruler__num {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: 300;
+  line-height: 1;
+}
+
+@media (max-width: 640px) {
+  .ruler {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .ruler__scale {
+    grid-template-columns: repeat(11, 48px);
+  }
+}

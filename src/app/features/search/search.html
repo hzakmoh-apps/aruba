@@ -1,0 +1,45 @@
+<div class="container page">
+  <h1 class="visually-hidden">البحث في متجر Aruba</h1>
+  <form class="search-box" role="search" (submit)="$event.preventDefault(); search(box.value)">
+    <label for="search-page-input" class="visually-hidden">ابحث في المتجر</label>
+    <app-icon name="search" [size]="26" />
+    <input #box id="search-page-input" type="search" [value]="q() ?? ''" (input)="search(box.value)"
+           placeholder="ابحث عن حذاء، لون، أو نوع" autocomplete="off" autofocus />
+  </form>
+
+  @if (!query()) {
+    <section class="start">
+      <h2>عن ماذا تبحث؟</h2>
+      <p>عمليات بحث شائعة:</p>
+      <div class="chips">
+        @for (s of suggestions; track s) {
+          <a class="chip" routerLink="/search" [queryParams]="{ q: s }">{{ s }}</a>
+        }
+      </div>
+    </section>
+  } @else if (results(); as list) {
+    <p class="count" aria-live="polite">
+      @if (list.length) {
+        {{ list.length }} نتيجة لـ «{{ query() }}»
+      }
+    </p>
+    @if (list.length) {
+      <div class="product-grid">
+        @for (p of list; track p.id) {
+          <app-product-card [product]="p" />
+        }
+      </div>
+    } @else {
+      <app-empty-state icon="search" [title]="'لا توجد نتائج لـ «' + query() + '»'"
+                       text="تأكد من الكتابة أو جرّب كلمة أعم مثل: بوت، سنيكرز، أسود.">
+        <div class="chips">
+          @for (c of categories; track c.slug) {
+            <a class="chip" [routerLink]="['/category', c.slug]">{{ c.title }}</a>
+          }
+        </div>
+      </app-empty-state>
+    }
+  } @else {
+    <app-product-grid-skeleton [count]="4" />
+  }
+</div>
