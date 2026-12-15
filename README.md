@@ -1,4 +1,4 @@
-# Aruba — متجر أحذية
+# عروبة (Aruba) — متجر أحذية
 
 An Arabic-first (RTL) footwear storefront built with Angular 22, signals and lazy-loaded standalone routes.
 
@@ -30,7 +30,8 @@ src/app/
 
 ## GitHub Pages demo
 
-`.github/workflows/pages.yml` publishes a browser-only build (`--configuration production,pages`, no server rendering) to
+`.github/workflows/pages.yml` publishes a static build (`--configuration production,pages`): home, shop, categories and products are
+prerendered to HTML with share-preview tags (`app.routes.server.pages.ts`, origin in `environments/site.pages.ts`); other pages load from `404.html`. It goes to
 `https://<user>.github.io/<repo>/` on every push to `main`. In the repo, set **Settings → Pages → Source** to **GitHub Actions** once.
 Local check: `npx ng build --configuration production,pages --base-href /aruba/`.
 

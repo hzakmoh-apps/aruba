@@ -27,8 +27,9 @@ jobs:
       - run: npm ci
       # The site lives at https://<user>.github.io/<repo>/, so the base href follows the repo name.
       - run: npx ng build --configuration production,pages --base-href "/${{ github.event.repository.name }}/"
-      # GitHub Pages serves 404.html for unknown paths; giving it the app lets deep links like /product/x load.
-      - run: cp dist/aruba/browser/index.html dist/aruba/browser/404.html
+      # Catalog pages are prerendered to real HTML (so link previews work). Any other path gets 404.html,
+      # which is the browser-only app shell, so pages like /cart still load.
+      - run: cp dist/aruba/browser/index.csr.html dist/aruba/browser/404.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist/aruba/browser

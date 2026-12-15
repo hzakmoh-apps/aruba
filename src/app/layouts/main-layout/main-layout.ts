@@ -61,7 +61,7 @@ export class MainLayout {
         // Defaults from the route; product/category/404 pages refine these in their own effects.
         let route = this.router.routerState.snapshot.root;
         while (route.firstChild) route = route.firstChild;
-        this.seo.set({ title: route.title ?? 'Aruba', path: e.urlAfterRedirects, noindex: !!route.data['noindex'] });
+        this.seo.set({ title: route.title ?? 'عروبة', path: e.urlAfterRedirects, noindex: !!route.data['noindex'] });
       });
   }
 

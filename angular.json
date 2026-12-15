@@ -90,9 +90,17 @@
             },
             "pages": {
               "outputMode": "static",
-              "server": false,
-              "ssr": false,
-              "prerender": false
+              "prerender": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/app/app.routes.server.ts",
+                  "with": "src/app/app.routes.server.pages.ts"
+                },
+                {
+                  "replace": "src/environments/site.ts",
+                  "with": "src/environments/site.pages.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"

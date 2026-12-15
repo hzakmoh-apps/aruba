@@ -113,9 +113,12 @@ main {
 }
 
 .logo {
+  font-family: var(--font-display);
   font-size: 2rem;
-  font-weight: 600;
-  letter-spacing: -0.03em;
+  font-weight: 700;
+  line-height: 1;
+  /* Arabic letters join; any tracking breaks the connections. */
+  letter-spacing: 0;
   color: inherit;
 }
 
@@ -499,12 +502,12 @@ main {
 .footer__wordmark {
   position: absolute;
   inset-inline: 0;
-  inset-block-end: -0.2em;
+  inset-block-end: -0.12em;
   margin: 0;
   font-size: clamp(6rem, 21vw, 19rem);
   font-weight: 700;
   line-height: 1;
-  letter-spacing: -0.05em;
+  letter-spacing: 0;
   text-align: center;
   color: #472d27;
   pointer-events: none;

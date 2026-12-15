@@ -17,7 +17,7 @@
     <header class="container shop-head">
       <app-breadcrumb [items]="[{ label: 'تسوق الكل' }]" />
       <h1>كل الأحذية</h1>
-      <p>تشكيلة Aruba كاملة: جلد طبيعي، سنيكرز يومي، وصنادل للصيف. استخدم الفلاتر للوصول لمقاسك ولونك.</p>
+      <p>تشكيلة عروبة كاملة: جلد طبيعي، سنيكرز يومي، وصنادل للصيف. استخدم الفلاتر للوصول لمقاسك ولونك.</p>
       <nav class="shop-head__cats" aria-label="الأقسام">
         @for (c of categories; track c.slug) {
           <a [routerLink]="['/category', c.slug]" class="chip">{{ c.title }}</a>

@@ -110,7 +110,7 @@ export class ProductDetail {
       const path = `/product/${this.slug()}`;
       if (!p) return this.seo.notFound(path);
       this.seo.set({
-        title: `${p.name} | Aruba`,
+        title: `${p.name} | عروبة`,
         description: p.description,
         path,
         image: p.images[0],
@@ -122,7 +122,7 @@ export class ProductDetail {
           sku: p.sku,
           description: p.description,
           image: p.images,
-          brand: { '@type': 'Brand', name: 'Aruba' },
+          brand: { '@type': 'Brand', name: 'عروبة' },
           material: p.material,
           offers: {
             '@type': 'Offer',

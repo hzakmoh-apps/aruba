@@ -1,4 +1,4 @@
-<section class="hero" appSwipe (next)="next()" (prev)="prev()" aria-roledescription="carousel" aria-label="أبرز مجموعات Aruba">
+<section class="hero" appSwipe (next)="next()" (prev)="prev()" aria-roledescription="carousel" aria-label="أبرز مجموعات عروبة">
   <div class="hero__track" aria-live="off">
     @for (s of slides(); track s.title; let i = $index) {
       <div class="slide" [class.is-active]="i === active()" [class.slide--art]="s.variant === 'art'"

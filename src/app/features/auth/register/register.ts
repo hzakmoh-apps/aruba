@@ -44,7 +44,7 @@ export class Register {
       return;
     }
     // shortcut: no auth backend yet; POST to /api/auth/register when it exists.
-    this.toast.show(`تم إنشاء حسابك يا ${this.form.controls.name.value.split(' ')[0]}. مرحباً بك في Aruba.`);
+    this.toast.show(`تم إنشاء حسابك يا ${this.form.controls.name.value.split(' ')[0]}. مرحباً بك في عروبة.`);
     this.router.navigateByUrl('/');
   }
 }

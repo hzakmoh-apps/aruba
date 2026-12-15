@@ -1,14 +1,14 @@
 import { Routes } from '@angular/router';
 import { MainLayout } from './layouts/main-layout/main-layout';
 
-const t = (title: string) => `${title} | Aruba`;
+const t = (title: string) => `${title} | عروبة`;
 
 export const routes: Routes = [
   {
     path: '',
     component: MainLayout,
     children: [
-      { path: '', title: 'Aruba | أناقة تبدأ من خطواتك', loadComponent: () => import('./features/home/home').then((m) => m.Home) },
+      { path: '', title: 'عروبة | أناقة تبدأ من خطواتك', loadComponent: () => import('./features/home/home').then((m) => m.Home) },
       { path: 'shop', title: t('تسوق كل الأحذية'), loadComponent: () => import('./features/products/shop/shop').then((m) => m.Shop) },
       { path: 'category/:slug', loadComponent: () => import('./features/products/shop/shop').then((m) => m.Shop) },
       { path: 'product/:slug', loadComponent: () => import('./features/products/product-detail/product-detail').then((m) => m.ProductDetail) },

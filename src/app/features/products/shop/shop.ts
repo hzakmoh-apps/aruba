@@ -104,7 +104,7 @@ export class Shop {
       const cat = this.category();
       const path = `/category/${slug}`;
       if (!cat) return this.seo.notFound(path);
-      this.seo.set({ title: `${cat.title} | Aruba`, description: `${cat.title} من Aruba. ${cat.intro}`, path, image: cat.image });
+      this.seo.set({ title: `${cat.title} | عروبة`, description: `${cat.title} من عروبة. ${cat.intro}`, path, image: cat.image });
     });
   }
 
